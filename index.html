@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -23,8 +22,6 @@ html, body {
   embedded
   arjs="sourceType: webcam; debugUIEnabled: false;"
   vr-mode-ui="enabled: false">
-
-  <!-- Custom Marker + 3D Chair -->
 
   <a-marker
     type="pattern"
@@ -52,77 +49,47 @@ html, body {
 const chair = document.querySelector("#chair");
 
 let startX = 0;
-let startDistance = 0;
+let startY = 0;
 
-let currentRotation = 0;
-let currentScale = 2;
-
-function getDistance(touches) {
-  const dx = touches[0].clientX - touches[1].clientX;
-  const dy = touches[0].clientY - touches[1].clientY;
-  return Math.sqrt(dx * dx + dy * dy);
-}
+let rotationX = 0;
+let rotationY = 0;
 
 document.addEventListener("touchstart", function(e) {
   if (e.touches.length === 1) {
     startX = e.touches[0].clientX;
-  }
-
-  if (e.touches.length === 2) {
-    startDistance = getDistance(e.touches);
+    startY = e.touches[0].clientY;
   }
 }, { passive: false, capture: true });
 
 document.addEventListener("touchmove", function(e) {
-  if (!chair) return;
+  if (!chair || e.touches.length !== 1) return;
 
   e.preventDefault();
 
-  // Rotate with one finger
-  if (e.touches.length === 1) {
-    const currentX = e.touches[0].clientX;
-    const difference = currentX - startX;
+  const currentX = e.touches[0].clientX;
+  const currentY = e.touches[0].clientY;
 
-    currentRotation += difference * 0.5;
+  const differenceX = currentX - startX;
+  const differenceY = currentY - startY;
 
-    chair.setAttribute("rotation", {
-      x: 0,
-      y: currentRotation,
-      z: 0
-    });
+  rotationY += differenceX * 0.5;
+  rotationX -= differenceY * 0.5;
 
-    startX = currentX;
-  }
+  chair.setAttribute("rotation", {
+    x: rotationX,
+    y: rotationY,
+    z: 0
+  });
 
-  // Zoom with two fingers
-  if (e.touches.length === 2) {
-    const newDistance = getDistance(e);
-    const difference = newDistance - startDistance;
+  startX = currentX;
+  startY = currentY;
 
-    currentScale += difference * 0.001;
-    currentScale = Math.max(0.05, Math.min(currentScale, 4));
-
-    chair.setAttribute("scale", {
-      x: currentScale,
-      y: currentScale,
-      z: currentScale
-    });
-
-    startDistance = newDistance;
-  }
-}, { passive: false, capture: true });
-
-document.addEventListener("touchend", function(e) {
-  if (e.touches.length === 0) {
-    startDistance = 0;
-  }
-
-  if (e.touches.length === 1) {
-    startX = e.touches[0].clientX;
-  }
 }, { passive: false, capture: true });
 
 </script>
 
 </body>
 </html>
+
+
+

@@ -17,10 +17,80 @@ smoothCount="10" smoothTolerance="0.01" smoothThreshold="5">
   gltf-model="models/chair.glb"
   position="0 0 0"
   rotation="0 0 0"
-  scale="0.5 0.5 0.5">
+  scale="1 1 1">
 </a-entity>
 </a-marker>
 <a-entity camera></a-entity>
 </a-scene>
+<script>
+const scene = document.querySelector('a-scene');
+
+scene.addEventListener('loaded', () => {
+  const chair = document.querySelector('#chair');
+  const canvas = scene.canvas;
+
+  let lastX = 0;
+  let lastDistance = 0;
+
+  let currentScale = 0.1;
+
+  canvas.style.touchAction = 'none';
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      lastX = e.touches[0].clientX;
+    }
+
+    if (e.touches.length === 2) {
+      lastDistance = getDistance(e.touches);
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+
+    if (e.touches.length === 1) {
+      const x = e.touches[0].clientX;
+      const difference = x - lastX;
+
+      const rotation = chair.getAttribute('rotation');
+      chair.setAttribute('rotation', {
+        x: rotation.x,
+        y: rotation.y + difference * 0.5,
+        z: rotation.z
+      });
+
+      lastX = x;
+    }
+
+    if (e.touches.length === 2) {
+      const distance = getDistance(e.touches);
+
+      if (lastDistance > 0) {
+        currentScale *= distance / lastDistance;
+        currentScale = Math.max(0.02, Math.min(currentScale, 0.5));
+
+        chair.setAttribute('scale', {
+          x: currentScale,
+          y: currentScale,
+          z: currentScale
+        });
+      }
+
+      lastDistance = distance;
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', () => {
+    lastDistance = 0;
+  });
+});
+
+function getDistance(touches) {
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+</script>
 </body>
 </html>
